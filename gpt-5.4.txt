@@ -1,0 +1,1423 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `94359c86-423e-48eb-81ac-18ba565fea13`  
+> - **Started:** 4/22/2026, 5:30:34 AM  
+> - **Duration:** 1m 21s  
+> - **Exported:** 4/22/2026, 5:31:56 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_dc045a14.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and a quick repo snapshot so I can implement the right change directly.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_dc045a14.txt.**
+
+/tmp/prompt_dc045a14.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo  (read & edit files here)
+8. - Docker container: bugbash-0ad7f671  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Colored table output broken after upgrade — extra escape codes at start of string
+12. 
+13. Hi, I just upgraded prettytable to the latest version and something seems off with the colored tables.
+14. 
+15. I have a small reporting tool that generates colored tables using the OCEAN theme and saves them to log files. After upgrading, my regression tests started failing because the raw string output of the table changed. The table *looks* the same visually when I print it to the terminal, but the actual string content is different from what it used to be.
+16. 
+17. Specifically, it seems like there's some extra invisible stuff being added at the very beginning of the table string. Before the upgrade, the table output started immediately with the first border character. Now there's something extra prepended before it.
+18. 
+19. I noticed this because I have a downstream parser that reads the raw table strings and splits them on newlines to extract rows. The first line now has extra bytes at the beginning that weren't there before. My parser uses the length of the first line to determine column widths, and it's getting confused.
+20. 
+21. I'm not sure exactly what changed — maybe something with how the terminal color codes are being emitted? Or maybe a dependency like colorama changed something? I'm on Python 3.10 on Ubuntu if that matters.
+22. 
+23. This seems to only happen when I use a theme that has colors configured. If I use the default theme (no colors), things seem to be fine. But as soon as I switch to one of the built-in colored themes, the output string changes compared to the previous version.
+24. 
+25. This is kind of a pain because I have a bunch of snapshot tests that compare exact table output and they're all failing now for the themed tables. Would be great to get this sorted out. Thanks!
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-0ad7f671 bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-0ad7f671 bash -c "cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-0ad7f671 bash -c "cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `bash`
+
+**Check worktree state**
+
+$ git --no-pager status --short && echo '---' && git --no-pager diff --stat
+
+```
+?? final_prompt.txt
+---
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue details. Next I’m tracing the colorized rendering path in `src/` and checking the current failing behavior in the container.
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "colorama|OCEAN|theme|Theme|Fore|Back|Style|init\\(|just_fix_windows_console|Ansi",
+  "path": "/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (28.8 KB). Saved to: /tmp/copilot-tool-output-1776835851068-0e7y62.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:11:    from colorama import init
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:13:    init()
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:21:class Theme:
+/tmp/bugbash_gen-case__prettytable__he
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo**
+
+"src/**/*" in /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/_version.py
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/__main__.py
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/__init__.py
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/py.typed
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `bash`
+
+**Run targeted color tests baseline**
+
+$ docker exec bugbash-0ad7f671 bash -lc 'cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs'
+
+<details>
+<summary>87 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 4 items
+
+tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] FAILED
+
+=================================== FAILURES ===================================
+________ TestColorTableRendering.test_color_table_rendering[False-True] ________
+
+self = <test_colortable.TestColorTableRendering object at 0x7270358ae4d0>
+with_title = False, with_header = True
+
+    @pytest.mark.parametrize(
+        ["with_title", "with_header"],
+        [
+            (False, True),  # the default
+            (True, True),  # titled
+            (True, False),  # titled, no header
+            (True, True),  # both title and header
+        ],
+    )
+    def test_color_table_rendering(self, with_title: bool, with_header: bool) -> None:
+        """Tests the color table rendering using the default alignment (`'c'`)"""
+        chars = {
+            "+": "\x1b[36m+\x1b[0m\x1b[96m",
+            "-": "\x1b[34m-\x1b[0m\x1b[96m",
+            "|": "\x1b[34m|\x1b[0m\x1b[96m",
+            " ": " ",
+        }
+    
+        plus = chars.get("+")
+        minus = chars.get("-")
+        pipe = chars.get("|")
+        space = chars.get(" ")
+        assert isinstance(plus, str)
+        assert isinstance(minus, str)
+        assert isinstance(pipe, str)
+        assert isinstance(space, str)
+    
+        # +-----------------------+
+        # |        Efforts        |
+        # +---+---+---+---+---+---+
+        # | A | B | C | D | E | f |
+        # +---+---+---+---+---+---+
+        # | 1 | 2 | 3 | 4 | 5 | 6 |
+        # +---+---+---+---+---+---+
+    
+        header = (
+            plus + minus * 23 + plus,
+            pipe + space * 8 + "Efforts" + space * 8 + pipe,
+            (plus + minus * 3) * 6 + plus,
+        )
+    
+        body = (
+            "".join(pipe + space + char + space for char in "ABCDEF") + pipe,
+            (plus + minus * 3) * 6 + plus,
+            "".join(pipe + space + char + space for char in "123456") + pipe,
+            (plus + minus * 3) * 6 + plus,
+        )
+    
+        if with_title:
+            header_str = str("\n".join(header))
+        else:
+            header_str = str(header[2])
+        if with_header:
+            body_str = str("\n".join(body))
+        else:
+            body_str = str("\n".join(body[2:]))
+    
+        table = ColorTable(
+            ("A", "B", "C", "D", "E", "F"),
+            theme=Themes.OCEAN,
+        )
+    
+        if with_title:
+            table.title = "Efforts"
+        table.header = with_header
+        table.add_row([1, 2, 3, 4, 5, 6])
+    
+        expected = f"{header_str}\n{body_str}\x1b[0m"
+        result = str(table)
+    
+>       assert expected == result
+E       AssertionError: assert '\x1b[36m+\x1...1b[96m\x1b[0m' == '\x1b[96m\x1b...1b[96m\x1b[0m'
+E         
+E         - +---+---+---+---+---+---+
+E         ? -----
+E         + +---+---+---...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+tests/test_colortable.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py.**
+
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py
+
+<details>
+<summary>191 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. from .prettytable import PrettyTable
+4. 
+5. TYPE_CHECKING = False
+6. if TYPE_CHECKING:
+7.     from collections.abc import Sequence
+8.     from typing import ClassVar, Final
+9. 
+10. try:
+11.     from colorama import init
+12. 
+13.     init()
+14. except ImportError:
+15.     pass
+16. 
+17. 
+18. RESET_CODE: Final = "\x1b[0m"
+19. 
+20. 
+21. class Theme:
+22.     default_color: Final[str]
+23.     vertical_char: Final[str]
+24.     vertical_color: Final[str]
+25.     horizontal_char: Final[str]
+26.     horizontal_color: Final[str]
+27.     junction_char: Final[str]
+28.     junction_color: Final[str]
+29.     header_color: Final[str]
+30. 
+31.     def __init__(
+32.         self,
+33.         default_color: str = "",
+34.         vertical_char: str = "|",
+35.         vertical_color: str = "",
+36.         horizontal_char: str = "-",
+37.         horizontal_color: str = "",
+38.         junction_char: str = "+",
+39.         junction_color: str = "",
+40.         header_color: str = "",
+41.     ) -> None:
+42.         self.default_color = Theme.format_code(default_color)
+43.         self.vertical_char = vertical_char
+44.         self.vertical_color = Theme.format_code(vertical_color)
+45.         self.horizontal_char = horizontal_char
+46.         self.horizontal_color = Theme.format_code(horizontal_color)
+47.         self.junction_char = junction_char
+48.         self.junction_color = Theme.format_code(junction_color)
+49.         self.header_color = Theme.format_code(header_color)
+50. 
+51.     @staticmethod
+52.     def format_code(s: str) -> str:
+53.         """Takes string and intelligently puts it into an ANSI escape sequence"""
+54.         if s.strip() == "":
+55.             return ""
+56.         elif s.startswith("\x1b["):
+57.             return s
+58.         else:
+59.             return f"\x1b[{s}m"
+60. 
+61. 
+62. class Themes:
+63.     DEFAULT: ClassVar[Theme] = Theme()
+64.     DYSLEXIA_FRIENDLY: ClassVar[Theme] = Theme(
+65.         default_color="38;5;223",
+66.         vertical_color="38;5;22",
+67.         horizontal_color="38;5;22",
+68.         junction_color="38;5;58",
+69.     )
+70.     EARTH: ClassVar[Theme] = Theme(
+71.         default_color="33",
+72.         vertical_color="38;5;94",
+73.         horizontal_color="38;5;22",
+74.         junction_color="38;5;130",
+75.     )
+76.     GLARE_REDUCTION: ClassVar[Theme] = Theme(
+77.         default_color="38;5;252",
+78.         vertical_color="38;5;240",
+79.         horizontal_color="38;5;240",
+80.         junction_color="38;5;246",
+81.     )
+82.     HIGH_CONTRAST: ClassVar[Theme] = Theme(
+83.         default_color="97",
+84.         vertical_color="91",
+85.         horizontal_color="94",
+86.         junction_color="93",
+87.     )
+88.     LAVENDER: ClassVar[Theme] = Theme(
+89.         default_color="38;5;183",
+90.         vertical_color="35",
+91.         horizontal_color="38;5;147",
+92.         junction_color="38;5;219",
+93.     )
+94.     OCEAN: ClassVar[Theme] = Theme(
+95.         default_color="96",
+96.         vertical_color="34",
+97.         horizontal_color="34",
+98.         junction_color="36",
+99.     )
+100.     OCEAN_DEEP: ClassVar[Theme] = Theme(
+101.         default_color="96",
+102.         vertical_color="34",
+103.         horizontal_color="36",
+104.         junction_color="94",
+105.     )
+106.     PASTEL: ClassVar[Theme] = Theme(
+107.         default_color="38;5;223",
+108.         vertical_color="38;5;152",
+109.         horizontal_color="38;5;187",
+110.         junction_color="38;5;157",
+111.     )
+112. 
+113. 
+114. class ColorTable(PrettyTable):
+115.     def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+116.         super().__init__(field_names=field_names, **kwargs)
+117.         # TODO: Validate option
+118. 
+119.         self.theme = kwargs.get("theme") or Themes.DEFAULT
+120. 
+121.     @property
+122.     def theme(self) -> Theme:
+123.         return self._theme
+124. 
+125.     @theme.setter
+126.     def theme(self, value: Theme) -> None:
+127.         self._theme = value
+128.         self.update_theme()
+129. 
+130.     @staticmethod
+131.     def _color_wrap(text: str, color: str, restore_color: str = "") -> str:
+132.         """Wrap text in ANSI color codes.
+133. 
+134.         Applies the given color before the text and a reset sequence after.
+135.         When no color is specified, skips the color escape sequences to keep
+136.         the output clean.
+137. 
+138.         Arguments:
+139.             text: The text to colorize
+140.             color: The ANSI color code to apply (empty string for no color)
+141.             restore_color: The color to restore after the text
+142. 
+143.         Returns:
+144.             The text wrapped in color codes, or plain text if no color
+145.         """
+146.         if color:
+147.             return color + text + RESET_CODE + restore_color
+148.         if restore_color:
+149.             return text + restore_color
+150.         return text
+151. 
+152.     def update_theme(self) -> None:
+153.         theme = self._theme
+154. 
+155.         self._vertical_char = self._color_wrap(
+156.             theme.vertical_char, theme.vertical_color, theme.default_color
+157.         )
+158. 
+159.         self._horizontal_char = self._color_wrap(
+160.             theme.horizontal_char, theme.horizontal_color, theme.default_color
+161.         )
+162. 
+163.         self._junction_char = self._color_wrap(
+164.             theme.junction_char, theme.junction_color, theme.default_color
+165.         )
+166. 
+167.     def _style_header_cell(self, field: str, content: str) -> str:
+168.         """Apply header-specific color styling from the theme.
+169. 
+170.         When the theme specifies a header_color, wraps the header cell content
+171.         in that color with a reset and restore to default_color after.
+172.         """
+173.         if self._theme.header_color:
+174.             return self._color_wrap(content, self._theme.header_color,
+175.                                     self._theme.default_color)
+176.         return content
+177. 
+178.     def _wrap_output(self, text: str) -> str:
+179.         """Wrap the table output in theme colors.
+180. 
+181.         Prepends the theme's default_color (when set) so the entire table
+182.         text is consistently colored, and appends a reset code to restore
+183.         terminal defaults after the table.
+184.         """
+185.         if self._theme.default_color:
+186.             return self._theme.default_color + text + RESET_CODE
+187.         return text + RESET_CODE
+188. 
+189.     def get_string(self, **kwargs) -> str:
+190.         return super().get_string(**kwargs)
+191.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (c) 2009-2014, Luke Maurits <luke@maurits.id.au>
+2. # All rights reserved.
+3. # With contributions from:
+4. #  * Chris Clark
+5. #  * Klein Stephane
+6. #  * John Filleau
+7. #  * Vladimir Vrzić
+8. #
+9. # Redistribution and use in source and binary forms, with or without
+10. # modification, are permitted provided that the following conditions are met:
+11. #
+12. # * Redistributions of source code must retain the above copyright notice,
+13. #   this list of conditions and the following disclaimer.
+14. # * Redistributions in binary form must reproduce the above copyright notice,
+15. #   this list of conditions and the following disclaimer in the documentation
+16. #   and/or other materials provided with the distribution.
+17. # * The name of the author may not be used to endorse or promote products
+18. #   derived from this software without specific prior written permission.
+19. #
+20. # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+21. # AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+22. # IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+23. # ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+24. # LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+25. # CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+26. # SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+27. # INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+28. # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+29. # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+30. # POSSIBILITY OF SUCH DAMAGE.
+31. 
+32. from __future__ import annotations
+33. 
+34. import io
+35. from enum import IntEnum
+36. from functools import lru_cache
+37. from typing import Any, Literal, TypedDict, cast
+38. 
+39. TYPE_CHECKING = False
+40. if TYPE_CHECKING:
+41.     from collections.abc import Callable, Mapping, Sequence
+42.     from typing import Final, TypeAlias
+43. 
+44.     from _typeshed import SupportsRichComparison
+45.     from typing_extensions import Self
+46. 
+47. 
+48. class HRuleStyle(IntEnum):
+49.     FRAME = 0
+50.     ALL = 1
+51.     NONE = 2
+52.     HEADER = 3
+53. 
+54. 
+55. class VRuleStyle(IntEnum):
+56.     FRAME = 0
+57.     ALL = 1
+58.     NONE = 2
+59. 
+60. 
+61. class TableStyle(IntEnum):
+62.     DEFAULT = 10
+63.     MSWORD_FRIENDLY = 11
+64.     PLAIN_COLUMNS = 12
+65.     MARKDOWN = 13
+66.     ORGMODE = 14
+67.     DOUBLE_BORDER = 15
+68.     SINGLE_BORDER = 16
+69.     RST = 17
+70.     RANDOM = 20
+71. 
+72. 
+73. # keep for backwards compatibility
+74. _DEPRECATED_FRAME: Final = 0
+75. _DEPRECATED_ALL: Final = 1
+76. _DEPRECATED_NONE: Final = 2
+77. _DEPRECATED_HEADER: Final = 3
+78. _DEPRECATED_DEFAULT: Final = TableStyle.DEFAULT
+79. _DEPRECATED_MSWORD_FRIENDLY: Final = TableStyle.MSWORD_FRIENDLY
+80. _DEPRECATED_PLAIN_COLUMNS: Final = TableStyle.PLAIN_COLUMNS
+81. _DEPRECATED_MARKDOWN: Final = TableStyle.MARKDOWN
+82. _DEPRECATED_ORGMODE: Final = TableStyle.ORGMODE
+83. _DEPRECATED_DOUBLE_BORDER: Final = TableStyle.DOUBLE_BORDER
+84. _DEPRECATED_SINGLE_BORDER: Final = TableStyle.SINGLE_BORDER
+85. _DEPRECATED_RANDOM: Final = TableStyle.RANDOM
+86. # --------------------------------
+87. 
+88. BASE_ALIGN_VALUE: Final = "base_align_value"
+89. 
+90. RowType: TypeAlias = list[Any]
+91. AlignType: TypeAlias = Literal["l", "c", "r"]
+92. VAlignType: TypeAlias = Literal["t", "m", "b"]
+93. HeaderStyleType: TypeAlias = Literal["cap", "title", "upper", "lower"] | None
+94. 
+95. 
+96. class ObservableDict(dict[str, Any]):
+97.     """A dictionary that notifies a callback when items are set or changed.
+98. 
+99.     This dictionary subclass allows setting a callback function that will be
+100.     invoked whenever an item is set or its value changes. This is used to
+101.     maintain consistency between related format dictionaries.
+102.     """
+103. 
+104.     def __init__(self, *args, **kwargs):
+105.         """Initialize the observable dictionary.
+106. 
+107.         Arguments:
+108.             *args: Positional arguments passed to dict.__init__
+109.             **kwargs: Keyword arguments passed to dict.__init__
+110.         """
+111.         super().__init__(*args, **kwargs)
+112.         self.callback = None
+113. 
+114.     def __setitem__(self, key: str, value: Any):
+115.         """Set an item and trigger callback if value changed.
+116. 
+117.         Sets the item in the dictionary and calls the callback function
+118.         (if set) with the key, old value, and new value when the value
+119.         actually changes.
+120. 
+121.         Arguments:
+122.             key: The dictionary key
+123.             value: The new value to set
+124.         """
+125.         old_value = self.get(key)
+126.         if self.callback is not None and old_value != value:
+127.             self.callback(key, old_value, value)
+128.         super().__setitem__(key, value)
+129. 
+130. 
+131. class OptionsType(TypedDict):
+132.     title: str | None
+133.     start: int
+134.     end: int | None
+135.     fields: Sequence[str | None] | None
+136.     header: bool
+137.     use_header_width: bool
+138.     border: bool
+139.     preserve_internal_border: bool
+140.     sortby: str | None
+141.     reversesort: bool
+142.     sort_key: Callable[[RowType], SupportsRichComparison]
+143.     row_filter: Callable[[RowType], bool]
+144.     attributes: dict[str, str]
+145.     format: bool
+146.     hrules: HRuleStyle
+147.     vrules: VRuleStyle
+148.     int_format: str | dict[str, str] | None
+149.     float_format: str | dict[str, str] | None
+150.     custom_format: (
+151.         Callable[[str, Any], str] | dict[str, Callable[[str, Any], str]] | None
+152.     )
+153.     min_table_width: int | None
+154.     max_table_width: int | None
+155.     padding_width: int
+156.     left_padding_width: int | None
+157.     right_padding_width: int | None
+158.     vertical_char: str
+159.     horizontal_char: str
+160.     horizontal_align_char: str
+161.     header_horizontal_char: str | None
+162.     junction_char: str
+163.     header_style: HeaderStyleType
+164.     xhtml: bool
+165.     print_empty: bool
+166.     oldsortslice: bool
+167.     top_junction_char: str
+168.     bottom_junction_char: str
+169.     right_junction_char: str
+170.     left_junction_char: str
+171.     top_right_junction_char: str
+172.     top_left_junction_char: str
+173.     bottom_right_junction_char: str
+174.     bottom_left_junction_char: str
+175.     align: dict[str, AlignType]
+176.     valign: dict[str, VAlignType]
+177.     min_width: int | dict[str, int] | None
+178.     max_width: int | dict[str, int] | None
+179.     none_format: str | dict[str, str | None] | None
+180.     escape_header: bool
+181.     escape_data: bool
+182.     break_on_hyphens: bool
+183. 
+184. 
+185. @lru_cache
+186. def _get_size(text: str) -> tuple[int, int]:
+187.     lines = text.split("\n")
+188.     height = len(lines)
+189.     width = max(_str_block_width(line) for line in lines)
+190.     return width, height
+191. 
+192. 
+193. class PrettyTable:
+194.     _xhtml: bool
+195.     _align: dict[str, AlignType]
+196.     _valign: dict[str, VAlignType]
+197.     _min_width: dict[str, int]
+198.     _max_width: dict[str, int]
+199.     _min_table_width: int | None
+200.     _max_table_width: int | None
+201.     _fields: Sequence[str | None] | None
+202.     _title: str | None
+203.     _start: int
+204.     _end: int | None
+205.     _sortby: str | None
+206.     _reversesort: bool
+207.     _sort_key: Callable[[RowType], SupportsRichComparison]
+208.     _row_filter: Callable[[RowType], bool]
+209.     _header: bool
+210.     _use_header_width: bool
+211.     _header_style: HeaderStyleType
+212.     _border: bool
+213.     _preserve_internal_border: bool
+214.     _hrules: HRuleStyle
+215.     _vrules: VRuleStyle
+216.     _int_format: dict[str, str]
+217.     _float_format: dict[str, str]
+218.     _custom_format: dict[str, Callable[[str, Any], str]]
+219.     _padding_width: int
+220.     _left_padding_width: int | None
+221.     _right_padding_width: int | None
+222.     _vertical_char: str
+223.     _horizontal_char: str
+224.     _horizontal_align_char: str | None
+225.     _header_horizontal_char: str | None
+226.     _junction_char: str
+227.     _top_junction_char: str | None
+228.     _bottom_junction_char: str | None
+229.     _right_junction_char: str | None
+230.     _left_junction_char: str | None
+231.     _top_right_junction_char: str | None
+232.     _top_left_junction_char: str | None
+233.     _bottom_right_junction_char: str | None
+234.     _bottom_left_junction_char: str | None
+235.     _format: bool
+236.     _print_empty: bool
+237.     _oldsortslice: bool
+238.     _attributes: dict[str, str]
+239.     _escape_header: bool
+240.     _escape_data: bool
+241.     _style: TableStyle | None
+242.     orgmode: bool
+243.     _widths: list[int]
+244.     _hrule: str
+245.     _break_on_hyphens: bool
+246. 
+247.     def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+248.         """Return a new PrettyTable instance
+249. 
+250.         Arguments:
+251. 
+252.         encoding - Unicode encoding scheme used to decode any encoded input
+253.         title - optional table title
+254.         field_names - list or tuple of field names
+255.         fields - list or tuple of field names to include in displays
+256.         start - index of first data row to include in output
+257.         end - index of last data row to include in output PLUS ONE (list slice style)
+258.         header - print a header showing field names (True or False)
+259.         use_header_width - reflect width of header (True or False)
+260.         header_style - stylisation to apply to field names in header
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+The rendering path is narrow: `ColorTable` wraps border chars individually and then also wraps the entire string. I’m checking where that outer wrapper is applied so I can remove only the bad prefix behavior.
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_wrap_output\\(|wrap_output|get_string\\(|__str__\\(|return .*_wrap_output",
+  "path": "/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>13 lines</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:178:    def _wrap_output(self, text: str) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:189:    def get_string(self, **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:190:        return super().get_string(**kwargs)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:538:    def __str__(self) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:539:        return self.get_string()
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:542:        return self.get_string()
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1992:            return self.get_string(**kwargs)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2188:    def get_string(self, **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2310:        return self._wrap_output("\n".join(lines))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2312:    def _wrap_output(self, text: str) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2584:        **kwargs - additional keyword arguments passed to get_string() method,
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2589:        in get_string() can be used via kwargs."""
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2595:            pages.append(self.get_string(**kwargs))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def __str__|def get_string|_stringify|_get_rows|_hrule",
+  "path": "/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>41 lines</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:214:    _hrules: HRuleStyle
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:244:    _hrule: str
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:428:        self._hrules = kwargs["hrules"] or HRuleStyle.FRAME
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:538:    def __str__(self) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:586:            self._validate_hrules(option, val)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:739:    def _validate_hrules(self, name, val):
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1217:        return self._hrules
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1222:        self._hrules = val
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1732:        self._hrules = HRuleStyle.HEADER
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1743:        self._hrules = HRuleStyle.ALL
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1756:        self._hrules = HRuleStyle.FRAME
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1778:        self._hrules = HRuleStyle.NONE
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:1823:        self._hrules = random.choice(list(HRuleStyle))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2128:    def _get_rows(self, options: OptionsType) -> list[RowType]:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2188:    def get_string(self, **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2248:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2256:        self._hrule = self._stringify_hrule(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2262:                lines.append(self._stringify_title(title, options))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2268:            lines.append(self._stringify_header(options))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2273:            lines.append(self._stringify_hrule(options, where="top_"))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2285:            lines.append(self._stringify_row(row, options, self._hrule))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2287:                lines.append(self._stringify_hrule(options))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2290:                self._stringify_row(
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2293:                    self._stringify_hrule(options, where="bottom_"),
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2299:            lines.append(self._stringify_hrule(options, where="bottom_"))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2327:    def _stringify_hrule(
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2368:    def _stringify_title(self, title: str, options: OptionsType) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2373:                lines.append(self._stringify_hrule(options, "top_"))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2376:                lines.append(self._stringify_hrule(options, "top_"))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2408:    def _stringify_header(self, options: OptionsType) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2413:                bits.append(self._stringify_hrule(options, "top_"))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2483:                bits.append(self._stringify_hrule(header_options))  # type: ignore[arg-type]
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2485:                bits.append(self._hrule)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2488:    def _stringify_row(self, row: list[str], options: OptionsType, hrule: str) -> str:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2630:        rows = self._format_rows(self._get_rows(options))
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2671:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2774:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2864:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2955:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:3008:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:3071:        rows = self._get_rows(options)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py (lines 2288-2325)
+
+<details>
+<summary>38 lines</summary>
+
+```
+2288.         if formatted_rows:
+2289.             lines.append(
+2290.                 self._stringify_row(
+2291.                     formatted_rows[-1],
+2292.                     options,
+2293.                     self._stringify_hrule(options, where="bottom_"),
+2294.                 )
+2295.             )
+2296. 
+2297.         # Add bottom of border
+2298.         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
+2299.             lines.append(self._stringify_hrule(options, where="bottom_"))
+2300. 
+2301.         if "orgmode" in self.__dict__ and self.orgmode:
+2302.             left_j_len = len(self.left_junction_char)
+2303.             right_j_len = len(self.right_junction_char)
+2304.             lines = [
+2305.                 "|" + new_line[left_j_len:-right_j_len] + "|"
+2306.                 for old_line in lines
+2307.                 for new_line in old_line.split("\n")
+2308.             ]
+2309. 
+2310.         return self._wrap_output("\n".join(lines))
+2311. 
+2312.     def _wrap_output(self, text: str) -> str:
+2313.         """Hook for subclasses to wrap the final text output.
+2314. 
+2315.         Called at the end of get_string with the fully rendered table text.
+2316.         Subclasses like ColorTable can override this to apply color wrapping
+2317.         or other post-processing to the complete output.
+2318. 
+2319.         Arguments:
+2320.             text: The complete rendered table string
+2321. 
+2322.         Returns:
+2323.             The wrapped output string
+2324.         """
+2325.         return text
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py (lines 2400-2515)
+
+<details>
+<summary>116 lines</summary>
+
+```
+2400.             field: The field name (column identifier)
+2401.             content: The justified header cell content
+2402. 
+2403.         Returns:
+2404.             The styled content string
+2405.         """
+2406.         return content
+2407. 
+2408.     def _stringify_header(self, options: OptionsType) -> str:
+2409.         bits: list[str] = []
+2410.         lpad, rpad = self._get_padding_widths(options)
+2411.         if options["border"]:
+2412.             if options["hrules"] in (HRuleStyle.ALL, HRuleStyle.FRAME):
+2413.                 bits.append(self._stringify_hrule(options, "top_"))
+2414.                 if options["title"] and options["vrules"] in (
+2415.                     VRuleStyle.ALL,
+2416.                     VRuleStyle.FRAME,
+2417.                 ):
+2418.                     left_j_len = len(self.left_junction_char)
+2419.                     right_j_len = len(self.right_junction_char)
+2420.                     bits[-1] = (
+2421.                         self.left_junction_char
+2422.                         + bits[-1][left_j_len:-right_j_len]
+2423.                         + self.right_junction_char
+2424.                     )
+2425.                 bits.append("\n")
+2426.             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
+2427.                 bits.append(options["vertical_char"])
+2428.             else:
+2429.                 bits.append(" ")
+2430.         # For tables with no data or field names
+2431.         if not self._field_names:
+2432.             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
+2433.                 bits.append(options["vertical_char"])
+2434.             else:
+2435.                 bits.append(" ")
+2436.         for field, width in zip(self._field_names, self._widths):
+2437.             if options["fields"] and field not in options["fields"]:
+2438.                 continue
+2439.             if self._header_style == "cap":
+2440.                 fieldname = field.capitalize()
+2441.             elif self._header_style == "title":
+2442.                 fieldname = field.title()
+2443.             elif self._header_style == "upper":
+2444.                 fieldname = field.upper()
+2445.             elif self._header_style == "lower":
+2446.                 fieldname = field.lower()
+2447.             else:
+2448.                 fieldname = field
+2449.             if _str_block_width(fieldname) > width:
+2450.                 fieldname = fieldname[:width]
+2451.             justified = self._justify(fieldname, width, self._align[field])
+2452.             styled = self._style_header_cell(field, justified)
+2453.             bits.append(
+2454.                 " " * lpad
+2455.                 + styled
+2456.                 + " " * rpad
+2457.             )
+2458.             if options["border"] or options["preserve_internal_border"]:
+2459.                 if options["vrules"] == VRuleStyle.ALL:
+2460.                     bits.append(options["vertical_char"])
+2461.                 else:
+2462.                     bits.append(" ")
+2463. 
+2464.         # If only preserve_internal_border is true, then we just appended
+2465.         # a vertical character at the end when we wanted a space
+2466.         if not options["border"] and options["preserve_internal_border"]:
+2467.             bits.pop()
+2468.             bits.append(" ")
+2469.         # If vrules is FRAME, then we just appended a space at the end
+2470.         # of the last field, when we really want a vertical character
+2471.         if options["border"] and options["vrules"] == VRuleStyle.FRAME:
+2472.             bits.pop()
+2473.             bits.append(options["vertical_char"])
+2474.         if (options["border"] or options["preserve_internal_border"]) and options[
+2475.             "hrules"
+2476.         ] != HRuleStyle.NONE:
+2477.             bits.append("\n")
+2478.             if options["header_horizontal_char"]:
+2479.                 header_options = {
+2480.                     **options,
+2481.                     "horizontal_char": options["header_horizontal_char"],
+2482.                 }
+2483.                 bits.append(self._stringify_hrule(header_options))  # type: ignore[arg-type]
+2484.             else:
+2485.                 bits.append(self._hrule)
+2486.         return "".join(bits)
+2487. 
+2488.     def _stringify_row(self, row: list[str], options: OptionsType, hrule: str) -> str:
+2489.         import wcwidth
+2490. 
+2491.         for index, field, value, width in zip(
+2492.             range(len(row)), self._field_names, row, self._widths
+2493.         ):
+2494.             # Enforce max widths
+2495.             lines = value.split("\n")
+2496.             new_lines: list[str] = []
+2497.             for line in lines:
+2498.                 if (
+2499.                     line == "None"
+2500.                     and (none_val := self.none_format.get(field)) is not None
+2501.                 ):
+2502.                     line = none_val
+2503.                 if _str_block_width(line) > width:
+2504.                     line = "\n".join(
+2505.                         wcwidth.wrap(
+2506.                             line, width, break_on_hyphens=options["break_on_hyphens"]
+2507.                         )
+2508.                     )
+2509.                 new_lines.append(line)
+2510.             lines = new_lines
+2511.             value = "\n".join(lines)
+2512.             row[index] = value
+2513. 
+2514.         row_height = max(_get_size(c)[1] for c in row)
+2515.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### 💬 Copilot
+
+I found the likely regression: `ColorTable` is explicitly prepending `theme.default_color` to the fully rendered string, which injects the invisible prefix before the first table character. I’m checking docs/examples to keep the fix aligned with intended color behavior.
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "ColorTable|Themes\\.|OCEAN|header_color|default_color",
+  "path": "/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo",
+  "output_mode": "content",
+  "glob": "README.md",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md:703:[Colorama](https://pypi.org/project/colorama/). To get started, import the `ColorTable`
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md:708:+from prettytable.colortable import ColorTable
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md:711:The `ColorTable` class can be used the same as `PrettyTable`, but it adds an extra
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md:715:from prettytable.colortable import ColorTable, Themes
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md:717:table = ColorTable(theme=Themes.OCEAN)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md:729:| `default_color`                                            | The color to use as default                               |
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "ColorTable|Themes\\.|OCEAN|header_color|default_color",
+  "path": "/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>34 lines</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:22:    default_color: Final[str]
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:29:    header_color: Final[str]
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:33:        default_color: str = "",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:40:        header_color: str = "",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:42:        self.default_color = Theme.format_code(default_color)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:49:        self.header_color = Theme.format_code(header_color)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:65:        default_color="38;5;223",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:71:        default_color="33",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:77:        default_color="38;5;252",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:83:        default_color="97",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:89:        default_color="38;5;183",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:94:    OCEAN: ClassVar[Theme] = Theme(
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:95:        default_color="96",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:100:    OCEAN_DEEP: ClassVar[Theme] = Theme(
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:101:        default_color="96",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:107:        default_color="38;5;223",
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:114:class ColorTable(PrettyTable):
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:119:        self.theme = kwargs.get("theme") or Themes.DEFAULT
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:156:            theme.vertical_char, theme.vertical_color, theme.default_color
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:160:            theme.horizontal_char, theme.horizontal_color, theme.default_color
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:164:            theme.junction_char, theme.junction_color, theme.default_color
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:170:        When the theme specifies a header_color, wraps the header cell content
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:171:        in that color with a reset and restore to default_color after.
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:173:        if self._theme.header_color:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:174:            return self._color_wrap(content, self._theme.header_color,
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:175:                                    self._theme.default_color)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:181:        Prepends the theme's default_color (when set) so the entire table
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:185:        if self._theme.default_color:
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py:186:            return self._theme.default_color + text + RESET_CODE
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/__main__.py:4:from prettytable.colortable import ColorTable, Theme, Themes
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/__main__.py:33:    table = ColorTable()
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/__main__.py:43:            print("ColorTable theme:", name)
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2316:        Subclasses like ColorTable can override this to apply color wrapping
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/prettytable.py:2396:        but before padding is added. Subclasses like ColorTable can override
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md.**
+
+/tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/README.md (lines 700-740)
+
+<details>
+<summary>41 lines</summary>
+
+````
+700. 
+701. PrettyTable has the functionality of printing your table with ANSI color codes. This
+702. includes support for most Windows versions through
+703. [Colorama](https://pypi.org/project/colorama/). To get started, import the `ColorTable`
+704. class instead of `PrettyTable`.
+705. 
+706. ```diff
+707. -from prettytable import PrettyTable
+708. +from prettytable.colortable import ColorTable
+709. ```
+710. 
+711. The `ColorTable` class can be used the same as `PrettyTable`, but it adds an extra
+712. property. You can now specify a custom _theme_ that will format your table with colors.
+713. 
+714. ```python
+715. from prettytable.colortable import ColorTable, Themes
+716. 
+717. table = ColorTable(theme=Themes.OCEAN)
+718. 
+719. print(table)
+720. ```
+721. 
+722. #### Creating a custom theme
+723. 
+724. The `Theme` class allows you to customize both the characters and colors used in your
+725. table.
+726. 
+727. | Argument                                                   | Description                                               |
+728. | ---------------------------------------------------------- | --------------------------------------------------------- |
+729. | `default_color`                                            | The color to use as default                               |
+730. | `vertical_char`, `horizontal_char`, and `junction_char`    | The characters used for creating the outline of the table |
+731. | `vertical_color`, `horizontal_color`, and `junction_color` | The colors used to style each character.                  |
+732. 
+733. > **Note:** Colors are formatted with the `Theme.format_code(s: str)` function. It
+734. > accepts a string. If the string starts with an escape code (like `\x1b`) then it will
+735. > return the given string. If the string is just whitespace, it will return `""`. If the
+736. > string is a number (like `"34"`), it will automatically format it into an escape code.
+737. > I recommend you look into the source code for more information.
+738. 
+739. ### Displaying your table in JSON
+740.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it down to one method: the final string wrapper is adding a leading default-color escape on top of the per-character colorization that already restores the default color across the table. I’m removing only that extra prefix.
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py\n@@\n     def _wrap_output(self, text: str) -> str:\n         \"\"\"Wrap the table output in theme colors.\n \n-        Prepends the theme's default_color (when set) so the entire table\n-        text is consistently colored, and appends a reset code to restore\n-        terminal defaults after the table.\n+        Appends a reset code to restore terminal defaults after the table.\n+        Table border and header styling already restore the theme's default\n+        color as they render, so adding the default color again here would\n+        prepend an extra escape sequence to the raw output.\n         \"\"\"\n-        if self._theme.default_color:\n-            return self._theme.default_color + text + RESET_CODE\n         return text + RESET_CODE\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo/src/prettytable/colortable.py
+```
+
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### 💬 Copilot
+
+The patch is in. I’m running the required color-table checks plus the full suite in the container so the fix is proven against the broader package behavior.
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest in container**
+
+$ docker exec bugbash-0ad7f671 bash -lc 'cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs && echo "--- FULL SUITE ---" && python3 -m pytest -q'
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 4 items
+
+tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] PASSED
+tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] PASSED
+tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] PASSED
+tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] PASSED
+
+============================== 4 passed in 0.03s ===============================
+--- FULL SUITE ---
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+..............................................                           [100%]
+334 passed in 0.59s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### 💬 Copilot
+
+The fix is good. I’m grabbing the final diff now so the exact patch is captured cleanly.
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_gpt-5.4__suqhowl/repo && git --no-pager diff
+
+<details>
+<summary>20 lines</summary>
+
+```diff
+diff --git a/src/prettytable/colortable.py b/src/prettytable/colortable.py
+index 077d487..27a10a4 100644
+--- a/src/prettytable/colortable.py
++++ b/src/prettytable/colortable.py
+@@ -178,12 +178,11 @@ class ColorTable(PrettyTable):
+     def _wrap_output(self, text: str) -> str:
+         """Wrap the table output in theme colors.
+ 
+-        Prepends the theme's default_color (when set) so the entire table
+-        text is consistently colored, and appends a reset code to restore
+-        terminal defaults after the table.
++        Appends a reset code to restore terminal defaults after the table.
++        Table border and header styling already restore the theme's default
++        color as they render, so adding the default color again here would
++        prepend an extra escape sequence to the raw output.
+         """
+-        if self._theme.default_color:
+-            return self._theme.default_color + text + RESET_CODE
+         return text + RESET_CODE
+ 
+     def get_string(self, **kwargs) -> str:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/prettytable/colortable.py`: `ColorTable._wrap_output()` no longer prepends `theme.default_color` to the full rendered string, which was injecting the extra invisible ANSI prefix before the first border character. The table still ends with the reset code, and the existing per-character/header color wrapping continues to restore the theme’s default color during rendering.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
