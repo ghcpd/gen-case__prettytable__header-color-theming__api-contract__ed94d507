@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_goldeneye_q3wgxgq2/repo  (read & edit files here)
+- Docker container: bugbash-489f920d  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Colored table output broken after upgrade — extra escape codes at start of string
+
+Hi, I just upgraded prettytable to the latest version and something seems off with the colored tables.
+
+I have a small reporting tool that generates colored tables using the OCEAN theme and saves them to log files. After upgrading, my regression tests started failing because the raw string output of the table changed. The table *looks* the same visually when I print it to the terminal, but the actual string content is different from what it used to be.
+
+Specifically, it seems like there's some extra invisible stuff being added at the very beginning of the table string. Before the upgrade, the table output started immediately with the first border character. Now there's something extra prepended before it.
+
+I noticed this because I have a downstream parser that reads the raw table strings and splits them on newlines to extract rows. The first line now has extra bytes at the beginning that weren't there before. My parser uses the length of the first line to determine column widths, and it's getting confused.
+
+I'm not sure exactly what changed — maybe something with how the terminal color codes are being emitted? Or maybe a dependency like colorama changed something? I'm on Python 3.10 on Ubuntu if that matters.
+
+This seems to only happen when I use a theme that has colors configured. If I use the default theme (no colors), things seem to be fine. But as soon as I switch to one of the built-in colored themes, the output string changes compared to the previous version.
+
+This is kind of a pain because I have a bunch of snapshot tests that compare exact table output and they're all failing now for the themed tables. Would be great to get this sorted out. Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-489f920d bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_goldeneye_q3wgxgq2/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-489f920d bash -c "cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_goldeneye_q3wgxgq2/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_goldeneye_q3wgxgq2/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-489f920d bash -c "cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__prettytable__header-color-theming__api-contract__ed94d507_goldeneye_q3wgxgq2/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
