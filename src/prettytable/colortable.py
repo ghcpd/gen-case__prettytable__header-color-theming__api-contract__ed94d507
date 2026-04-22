@@ -178,12 +178,11 @@ class ColorTable(PrettyTable):
     def _wrap_output(self, text: str) -> str:
         """Wrap the table output in theme colors.
 
-        Prepends the theme's default_color (when set) so the entire table
-        text is consistently colored, and appends a reset code to restore
-        terminal defaults after the table.
+        Appends a reset code to restore terminal defaults after the table.
+        Table border and header styling already restore the theme's default
+        color as they render, so adding the default color again here would
+        prepend an extra escape sequence to the raw output.
         """
-        if self._theme.default_color:
-            return self._theme.default_color + text + RESET_CODE
         return text + RESET_CODE
 
     def get_string(self, **kwargs) -> str:
